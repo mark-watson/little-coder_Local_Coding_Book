@@ -76,6 +76,14 @@ RUN sed -i -e 's/^AcceptEnv LANG LC_\*$/#AcceptEnv LANG LC_*/' /etc/ssh/sshd_con
 
 ## Use the container CLI to build the OCI image locally
 
+First start the container system:
+
+```
+container system start
+```
+
+Now build a container (might take a minute or two the first time you do a build:
+
 ```
 container build -t local/ollama-machine:latest .
 ```
@@ -90,9 +98,19 @@ container machine run -n little-coder-env -- little-coder --model ollama/gemma4:
 ```
 
 ```
-$ container machine stop little-coder-env
-$ container machine run -n little-coder-env
+container machine run -n little-coder-env
+```
 
+Now work inside the container. When you are done exit the container shell and stop the container:
+
+
+```
+container machine stop little-coder-env
+```
+
+Here is a listing of useful commands:
+
+```
 ### Deleting the container
 container machine rm little-coder-env
 
