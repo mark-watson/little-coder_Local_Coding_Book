@@ -1,15 +1,16 @@
 # Hands-On Coding Examples with Little-Coder
 
-This chapter walks through four real-world scenarios demonstrating how ’little-coder` uses its local skills config to execute, test, and write code safely with local Gemma 4 models. 
+This chapter walks through five real-world scenarios demonstrating how `little-coder` uses its local skills config to execute, test, and write code safely with local Gemma 4 models.
 
 **Dear reader, This chapter documents my current experiments for improving tougher edge-cases of using small local models for agentic coding. Please consider this chapter to be a work in progress.**
 
+A note on names: the Write-and-Notify strategy is defined by the skill file `.pi/agent/skills/write-temp-strategy.md` (skill id `no-edit-create-new-files`). When this chapter says Write-and-Notify, it means that skill.
 
 ## Example 1: Headless Common Lisp Execution
 
 Interacting with interactive Lisp environments (REPLs) can be dangerous for automated agents. If an agent executes a command that drops into an interactive debugger or waits for keyboard input, the agent's execution will hang and time out.
 
-The [common-lisp.md](file:///Users/markw/.pi/agent/skills/common-lisp.md) skill prevents this by forcing all SBCL actions to be headless and non-interactive.
+The `common-lisp.md` skill prevents this by forcing all SBCL actions to be headless and non-interactive.
 
 ### Scenario: Verifying a Lisp Script compiles
 An agent needs to compile and test a new macro defined in `utils.lisp`.
@@ -36,11 +37,11 @@ By appending `--eval "(quit)"` and utilizing `--non-interactive`, any error enco
 
 ---
 
-## Example 2: Clojure Deps Automation & Execution
+## Example 2: Clojure Deps Automation and Execution
 
 When working in Clojure, agents sometimes default to legacy tools like Leiningen (`lein`). This causes build overhead and configuration mismatches if the project uses the modern CLI deps structure (`deps.edn`).
 
-The [clojure.md](file:///Users/markw/.pi/agent/skills/clojure.md) skill enforces modern CLI tool usage and provides exact invariants for execution.
+The `clojure.md` skill enforces modern CLI tool usage and provides exact invariants for execution.
 
 ### Scenario: Evaluating inline namespaces
 To test if a particular utility function works, the agent runs:
@@ -61,7 +62,7 @@ The rule mandates that the agent must not call `lein` unless a `project.clj` is 
 
 Traditionally, running TypeScript requires compiling files to JavaScript using the TypeScript Compiler (`tsc`) and then executing them with Node.js. This introduces disk write overhead and creates temporary `.js` files that clutter the directory.
 
-The [typescript.md](file:///Users/markw/.pi/agent/skills/typescript.md) skill optimizes this loop using `tsx` (TypeScript Execute).
+The `typescript.md` skill optimizes this loop using `tsx` (TypeScript Execute).
 
 ### Scenario: Execution and Watch Loop
 The agent wants to execute a test script `test-api.ts` directly:
@@ -80,31 +81,73 @@ Using `--noEmit` validates the entire type tree without writing anything to disk
 
 ---
 
-## Example 4: The Safe "Write-and-Notify" File Strategy
+## Example 4: The Write-and-Notify File Strategy
 
-Agents that perform search-and-replace regex edits on existing production files frequently corrupt code or mess up line indentation. 
+Agents that perform search-and-replace regex edits on existing production files frequently corrupt code or mess up line indentation.
 
-To mitigate this, the [write-temp-strategy.md](file:///Users/markw/.pi/agent/skills/write-temp-strategy.md) skill enforces a **Write-and-Notify** strategy.
+To mitigate this, the `write-temp-strategy.md` skill enforces the Write-and-Notify strategy.
 
 ### Workflow in Action:
 Instead of running an inline edit tool on `src/auth.ts`, the agent:
 
 1. **Creates a new, isolated temporary file** containing the full implementation:
    `tmp_auth_validation.ts`
-   
+
 2. **Writes the complete, functional code block** with imports included:
    ```typescript
    // tmp_auth_validation.ts
    import { User } from "./types";
-   
+
    export function validateUser(user: User): boolean {
-     // Debug output (Memories: never remove debug printouts unless asked)
-     console.log("[DEBUG] Validating user payload:", user);
      return !!user.email && user.age >= 18;
    }
    ```
 
 3. **Informs the user** in the final response:
-   > "I have created the new validation logic in [tmp_auth_validation.ts](file:///Users/markw/GITHUB/little-coder_Local_Coding_Book/tmp_auth_validation.ts). You can run `npx tsx tmp_auth_validation.ts` to test it, and copy it to `src/auth.ts` when ready."
+   > "I have created the new validation logic in `tmp_auth_validation.ts`. You can run `npx tsx tmp_auth_validation.ts` to test it, and copy it to `src/auth.ts` when ready."
 
-This strategy preserves codebase integrity and lets the user control the merge step manually.
+This strategy preserves codebase integrity and lets the user control the merge step manually. Clean up `tmp_*` files once you merge them.
+
+---
+
+## Example 5: Headless Python Execution via uv
+
+Python is half of my daily work in this setup, so it gets the same treatment: a `python.md` skill that pins the runtime loop.
+
+The skill enforces one runner per project. If the project has `pyproject.toml` or `uv.lock`, the agent uses `uv run`. Otherwise it uses `python3 -m venv` plus `pytest`. The agent never installs packages globally and never guesses between `pip`, `conda`, and `uv`.
+
+### Scenario: Running a script headless
+```bash
+uv run python csv_stats.py data.csv
+```
+
+### Scenario: Running tests
+```bash
+uv run pytest -q
+```
+
+### Scenario: Adding a dependency
+```bash
+uv add httpx
+uv run pytest -q
+```
+
+Small models corrupt Python files the same way they corrupt TypeScript files, so the Write-and-Notify strategy applies here too: new logic goes in `tmp_*` files first, and you merge by hand.
+
+---
+
+## Writing Your First Skill
+
+When you adopt a new language or build tool, add one skill file. The recipe is short:
+
+1. Create `.pi/agent/skills/<name>.md` in this repo, then copy it to `~/.pi/agent/skills/` per the Setup chapter.
+2. Start with front matter the loader reads:
+   ```
+   ---
+   name: <name>
+   description: <one line, headless focus>
+   ---
+   ```
+3. Write one `# Skill:` title, a `## Tool Invariants` section with exact commands the agent must run, and a `## Rules` section with bans (for example: never open a REPL, never use the global installer).
+4. Test with the prompt from Setup: ask what skills are loaded for your topic and check the answer names your file. Then give the agent one small real task and confirm it ran your invariant commands.
+5. Keep skills short. Three invariants and three rules beat ten. Prune lines the agent never cites.

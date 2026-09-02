@@ -1,6 +1,6 @@
 # Wrap-Up: The Future of Your Local Workspace
 
-Hopefully dear reader you have worked thrugh this short book and have set up a localized, private, and highly optimized agentic development environment on your own hardware. By shifting the workload away from expensive, high-latency cloud endpoints and onto your local machine, you have taken control of your data, your tooling, and your developer workflow.
+Hopefully dear reader you have worked through this short book and have set up a localized, private, and highly optimized agentic development environment on your own hardware. By shifting the workload away from expensive, high-latency cloud endpoints and onto your local machine, you have taken control of your data, your tooling, and your developer workflow.
 
 Let’s review the key principles that make local agentic coding with small models not only viable but highly effective.
 
@@ -10,7 +10,7 @@ Let’s review the key principles that make local agentic coding with small mode
 
 The primary challenge of local execution is hardware limits, particularly the VRAM boundary. Running local LLMs alongside compilers, IDEs, and browser instances requires discipline. As we discussed, we achieve peak efficiency through:
 - **Optimal Model Selection:** Running quantized-aware trained models such as the MoE Gemma 4 26B (`gemma4:26b-a4b-it-qat`) for 32GB systems, or the lean Gemma 4 12B Dense (`gemma4:12b-it-qat`) for 16GB systems.
-- **Context Allocation:** Explicitly configuring Ollama with an appropriate context size (like `OLLAMA_CONTEXT_LENGTH=32768`) to ensure the agent has enough memory to digest file trees and system logs. You should set the context size to 16384 on 16GB systems.
+- **Context Allocation:** Explicitly configuring Ollama with an appropriate context size (like `OLLAMA_CONTEXT_LENGTH=32768`) to ensure the agent has enough memory to digest file trees and system logs. You should set the context size to 16384 on 16GB systems (see Setup for the full rule).
 - **Resource Conservation:** Swapping graphical IDEs for terminal-based text editors (like Emacs using our zero-overhead `e` alias), stopping idle Docker containers, and managing active browser tabs.
 
 ---
@@ -19,7 +19,7 @@ The primary challenge of local execution is hardware limits, particularly the VR
 
 Small local models are fast and efficient, but they lack the massive reasoning buffers of cloud-hosted frontier models. Without specific boundaries, they can fall into execution loops, attempt to run interactive prompts, or write corrupted code.
 
-Our secret weapon is the deployment of **custom skills** inside `~/.pi/agent/skills/`. These structured instruction sets act as guardrails:
+Our secret weapon is the deployment of **custom skills** inside `~/.pi/agent/skills/`. These structured instruction sets act as guardrails (the file strategy below is the Write-and-Notify skill, defined in `write-temp-strategy.md`):
 - **Headless Invariants:** Enforcing non-interactive flags (such as SBCL’s `--non-interactive --eval "(quit)"` or Clojure's namespace evaluation) prevents commands from hanging the agent's runner.
 - **Modern CLI Enforcement:** Directing the agent to prefer modern, fast tooling (like `tsx` for TypeScript type-checking and execution without writing transient JS files to disk).
 - **The "Write-and-Notify" Pattern:** Restricting the agent from performing direct regex search-and-replace modifications on critical files. By writing clean, complete implementations to temporary files instead, the agent preserves codebase integrity and leaves the final merge action safely in your hands.
@@ -39,6 +39,8 @@ As you continue using this setup, keep this daily checklist in mind to maintain 
 
 ## The Path Forward
 
-The landscape of open weights and local execution is evolving rapidly. While the setup in this book centers on Gemma 4 models, the underlying framework—using `little-coder` combined with highly specific skills—remains model-agnostic. You can drop in new models as they emerge, testing their reasoning capabilities against the same local test suites.
+The landscape of open weights and local execution is evolving rapidly. While the setup in this book centers on Gemma 4 models, the underlying framework (using `little-coder` combined with highly specific skills) remains model-agnostic. You can drop in new models as they emerge, testing their reasoning capabilities against the same local test suites.
 
 By learning to build and maintain these safety nets, you are preparing yourself for a future where software is written in partnership with local intelligence. Keep experimenting, keep customizing your skills, and enjoy the speed and privacy of your local coding loop!
+
+Found a stale step, a failed model run worth logging, or a new skill worth sharing? Please file an issue at [https://github.com/mark-watson/little-coder_Local_Coding_Book/issues](https://github.com/mark-watson/little-coder_Local_Coding_Book/issues) with your hardware, model tag, and the failing command.

@@ -4,12 +4,13 @@ This book uses the excellent open source project `little-coder` [https://github.
 
 Book web page: [https://leanpub.com/local-coding-agents](https://leanpub.com/local-coding-agents)
 
-We will add skills for:
+Skills included in `.pi/agent/skills/`:
 
 - Clojure development
 - Common Lisp development
+- Python development
 - TypeScript development
-- Write temporary file strategy to work around limitations of small models working with file diffs for large files.
+- Write-and-Notify temporary file strategy to work around limits of small models with file diffs for large files.
 
 This is a short book!
 
@@ -19,7 +20,7 @@ Enjoy!
 
 ## Setup notes
 
-Mostly, read the book. For convenience I like to put the folowing in my `.profile` file:
+Mostly, read the book. For convenience I like to put the following in my `.profile` file:
 
 ```
 alias lc='little-coder --model ollama/gemma4:26b-a4b-it-qat'

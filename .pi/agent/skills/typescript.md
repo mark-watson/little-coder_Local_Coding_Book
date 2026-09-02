@@ -2,9 +2,6 @@
 name: typescript
 description: Optimizations for headless typescript tool execution.
 ---
-# Skill: Common Lisp (SBCL) Execution Framework
-...
-
 # Skill: TypeScript Execution via TSX
 You are working on a modern TypeScript ecosystem. To minimize compilation overhead and avoid heavy disk writes, utilize `tsx` (TypeScript Execute) for rapid execution and development loops.
 
